@@ -1,0 +1,36 @@
+name: Build iOS IPA
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Locate project
+        run: |
+          PROJ=$(find . -name "SubFlow.xcodeproj" -maxdepth 4 | head -n 1)
+          echo "FOUND: $PROJ"
+          test -n "$PROJ" || (echo "找不到工程文件" && exit 1)
+          echo "PROJ=$PROJ" >> $GITHUB_ENV
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project "$PROJ" -target SubFlow -configuration Release \
+            -sdk iphoneos SYMROOT="$RUNNER_TEMP/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            IPHONEOS_DEPLOYMENT_TARGET=17.4 build
+
+      - name: Package IPA
+        run: |
+          APP=$(find "$RUNNER_TEMP/build" -name "SubFlow.app" -maxdepth 3 | head -n 1)
+          echo "APP=$APP"
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP" && zip -r SubFlow-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SubFlow-ipa
+          path: ${{ runner.temp }}/SubFlow-unsigned.ipa
