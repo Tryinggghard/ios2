@@ -20,7 +20,7 @@ jobs:
           xcodebuild -project "$RUNNER_TEMP/src/SubFlow.xcodeproj" -target SubFlow \
             -configuration Release -sdk iphoneos SYMROOT="$RUNNER_TEMP/build" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            IPHONEOS_DEPLOYMENT_TARGET=17.4 build
+            IPHONEOS_DEPLOYMENT_TARGET=18 build
 
       - name: Package
         run: |
