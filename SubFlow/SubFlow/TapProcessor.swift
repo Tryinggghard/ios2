@@ -15,8 +15,9 @@ final class TapProcessor {
         set { lock.lock(); _request = newValue; lock.unlock() }
     }
 
-    func prepare(with description: AudioStreamBasicDescription) {
-        format = AVAudioFormat(streamDescription: &description)
+        func prepare(with description: AudioStreamBasicDescription) {
+        var desc = description
+        format = AVAudioFormat(streamDescription: &desc)
     }
 
     func process(bufferList: UnsafeMutablePointer<AudioBufferList>, frames: CMItemCount) {
